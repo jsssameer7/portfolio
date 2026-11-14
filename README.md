@@ -1,4 +1,4 @@
-# 👋 Hi, I'm Sameer Shaik!
+# 👋 Hi, I'm Shaik Sameer
 
 ### 💻 Computer Science Student | Aspiring Software Developer | Web Development Enthusiast
 
