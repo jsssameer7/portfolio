@@ -8,28 +8,28 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-slate-950 border-t border-slate-800/80 text-slate-400 py-12">
+    <footer className="bg-[#070608] border-t border-white/[0.08] text-zinc-400 py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-slate-900">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-white/[0.06]">
           <div>
             <a
               href="#"
-              className="text-lg font-bold text-white hover:text-blue-400 transition-colors flex items-center gap-2 mb-1"
+              className="text-lg font-bold text-white hover:text-rose-400 transition-colors flex items-center gap-2 mb-1"
             >
-              <span className="w-2.5 h-2.5 bg-blue-500 rounded-sm inline-block" />
+              <span className="w-2.5 h-2.5 bg-rose-500 rounded-sm inline-block" />
               <span>{PERSONAL_INFO.name}</span>
             </a>
-            <p className="text-xs text-slate-500 font-mono">
+            <p className="text-xs text-zinc-500 font-mono">
               B.Tech AIML Student at REVA University, Bengaluru · Aspiring Software Developer
             </p>
           </div>
 
-          <div className="flex items-center gap-6 text-xs text-slate-400 font-medium">
+          <div className="flex items-center gap-6 text-xs text-zinc-400 font-medium">
+            <a href="#overview" className="hover:text-white transition-colors">
+              Overview
+            </a>
             <a href="#projects" className="hover:text-white transition-colors">
               Projects
-            </a>
-            <a href="#interactive-sandbox" className="hover:text-white transition-colors">
-              Live Sandbox
             </a>
             <a href="#skills" className="hover:text-white transition-colors">
               Skills
@@ -47,7 +47,7 @@ export const Footer: React.FC = () => {
               href={PERSONAL_INFO.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-900 rounded-lg transition-colors border border-slate-800"
+              className="p-2 text-zinc-400 hover:text-white hover:bg-[#120e14] rounded-lg transition-colors border border-white/[0.08]"
               title="GitHub Profile"
               aria-label="GitHub Profile"
             >
@@ -55,7 +55,7 @@ export const Footer: React.FC = () => {
             </a>
             <a
               href={`mailto:${PERSONAL_INFO.email}`}
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-900 rounded-lg transition-colors border border-slate-800"
+              className="p-2 text-zinc-400 hover:text-white hover:bg-[#120e14] rounded-lg transition-colors border border-white/[0.08]"
               title="Email Sameer"
               aria-label="Email Sameer"
             >
@@ -63,7 +63,7 @@ export const Footer: React.FC = () => {
             </a>
             <button
               onClick={scrollToTop}
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-900 rounded-lg transition-colors border border-slate-800 cursor-pointer"
+              className="p-2 text-zinc-400 hover:text-white hover:bg-[#120e14] rounded-lg transition-colors border border-white/[0.08] cursor-pointer"
               title="Scroll to Top"
               aria-label="Scroll to Top"
             >
@@ -72,7 +72,7 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
           <div>
             © {new Date().getFullYear()} Shaik Sameer. Engineered with React.js &amp; Modern Motion.
           </div>

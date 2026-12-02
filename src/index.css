@@ -7,15 +7,18 @@
     --font-display: 'Outfit', system-ui, sans-serif;
     --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
+    --font-anton: 'Anton', Impact, sans-serif;
   }
 
   body {
     font-family: var(--font-body);
+    background-color: #070608;
+    color: #f4f4f5;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 }
 
@@ -25,12 +28,12 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: #070608;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #27191d;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #9e0914;
 }
