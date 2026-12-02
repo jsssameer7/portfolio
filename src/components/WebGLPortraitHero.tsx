@@ -340,6 +340,7 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
           float alpha = tex.a * circleAlpha;
           if (alpha < 0.01) discard;
           gl_FragColor = vec4(tex.rgb, alpha);
+          #include <colorspace_fragment>
         }
       `,
     });
@@ -683,10 +684,12 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
               vec3 dotCol = mix(crimson, highlight, clamp(cursorLight * 0.75 + introPulse * 0.8 + bandFlare * 0.9, 0.0, 1.0));
               dotCol *= shade * (0.28 + 1.05 * aBright) * 1.35;
 
-              // Sample photo color when revealed
+              // Sample photo color when revealed (photoTex is linear because of SRGBColorSpace;
+              // keep dot transition visually consistent)
               vec2 photoUv = vec2(pos.x / ${PHOTO_ASPECT.toFixed(6)} + 0.5, pos.y + 0.5);
               vec4 pCol = texture2D(uPhotoTex, clamp(photoUv, 0.0, 1.0));
-              vec3 finalCol = mix(dotCol, pCol.rgb * 1.15, smoothstep(0.05, 0.55, revealPass));
+              vec3 pColSrgb = pow(max(pCol.rgb, vec3(0.0)), vec3(1.0 / 2.2));
+              vec3 finalCol = mix(dotCol, pColSrgb * 1.12, smoothstep(0.05, 0.55, revealPass));
 
               float fadeReveal = 1.0 - smoothstep(0.32, 1.0, revealPass);
               float alpha = frontVis * chinUnderside * fadeReveal * smoothstep(0.0, 0.12, easeAsm + 0.08);
