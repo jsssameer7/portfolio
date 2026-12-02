@@ -1,4 +1,5 @@
 import { Project, SkillCategory, AcademicMilestone } from '../types/portfolio';
+import jenniAiImage from '../assets/images/project_jenni_ai.jpg';
 import academicManagementImage from '../assets/images/project_ams_1793341594176.jpg';
 import ecommerceImage from '../assets/images/project_ecommerce_1793341594597.jpg';
 import farmerSupportImage from '../assets/images/project_farmer_support_1793341595286.jpg';
@@ -19,6 +20,34 @@ export const PERSONAL_INFO = {
 };
 
 export const PROJECTS: Project[] = [
+  {
+    id: 'jenni-ai',
+    title: 'Jenni AI — Personal Intelligent Assistant',
+    subtitle: 'Local-first Jarvis-inspired AI assistant for Windows 11 & Android 12',
+    category: 'AI Assistant',
+    description:
+      'An extensible, local-first AI assistant powered by FastAPI, Ollama (Qwen2.5:3b), MongoDB, offline TTS, multi-language voice recognition, ComfyUI image studio, and safe Windows 11 & Tailscale Android control.',
+    fullDescription:
+      'Jenni AI brings Jarvis-style personal intelligence privately to Windows 11 and Android 12 without cloud lock-in. Built on a FastAPI & WebSocket backend with local Ollama (Qwen2.5:3b) inference, persistent MongoDB memory with a Zero-Secrets Guard, native Windows 11 app launching across 190+ desktop applications, offline pyttsx3 speech synthesis, multilingual voice recognition (English, Hindi, Tamil, Telugu, Bengali), ComfyUI RTX 3050 image generation, and secure Tailscale Android companion access.',
+    image: jenniAiImage,
+    keyFeatures: [
+      'Local Ollama (Qwen2.5:3b) LLM chat with persistent memory & Zero-Secrets Guard',
+      'Full Windows 11 PC automation across 190+ desktop apps & multi-step workflows',
+      'Multilingual voice input (English, Hindi, Tamil, Telugu, Bengali) & offline pyttsx3 TTS',
+      'ComfyUI image studio (RTX 3050 optimized) & secure Tailscale Android 12 access',
+    ],
+    technologies: ['Python', 'FastAPI', 'Ollama (Qwen2.5)', 'MongoDB', 'JavaScript / HTML5', 'ComfyUI'],
+    liveDemoUrl: 'https://jsssameer7.github.io/jenni_ai/',
+    githubUrl: 'https://github.com/jsssameer7/jenni_ai',
+    status: 'Live Demo',
+    highlights: [
+      '100% private offline LLM & TTS execution',
+      'Token-authenticated Tailscale mobile client',
+      '12+ FastAPI REST & WebSocket endpoints',
+    ],
+    architectureNotes:
+      'FastAPI + WebSocket backend orchestrating local Ollama LLM inference, MongoDB session/memory persistence, native C metrics (win_metrics.c), pyttsx3 voice synthesis, ComfyUI GPU workflows, and token-authenticated Tailscale mobile clients.',
+  },
   {
     id: 'academic-management-system',
     title: 'Academic Management System (AMS)',

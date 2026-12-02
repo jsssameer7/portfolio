@@ -48,6 +48,7 @@ export const ProjectsSection: React.FC = () => {
           >
             {[
               { id: 'all', label: 'All Projects' },
+              { id: 'ai assistant', label: 'AI Systems' },
               { id: 'system', label: 'Academic Systems' },
               { id: 'e-commerce', label: 'E-Commerce' },
               { id: 'agriculture', label: 'Agri-Tech' },
@@ -71,8 +72,8 @@ export const ProjectsSection: React.FC = () => {
         {/* Dynamic Bento Grid Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {filteredProjects.map((project, index) => {
-            // First project gets an expansive wide bento card on desktop
-            const isFeatured = project.id === 'academic-management-system' && activeCategory === 'all';
+            // First project (Jenni AI flagship) gets an expansive wide bento card on desktop so remaining 4 form a balanced 2x2 grid
+            const isFeatured = project.id === 'jenni-ai' && activeCategory === 'all';
             const enterInitial = isFeatured
               ? { opacity: 0, y: 46 }
               : index % 2 === 1

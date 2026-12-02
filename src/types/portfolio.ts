@@ -2,7 +2,7 @@ export interface Project {
   id: string;
   title: string;
   subtitle: string;
-  category: 'System' | 'E-Commerce' | 'Agriculture' | 'Comparison';
+  category: 'AI Assistant' | 'System' | 'E-Commerce' | 'Agriculture' | 'Comparison';
   description: string;
   fullDescription: string;
   image: string;
