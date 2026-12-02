@@ -117,6 +117,7 @@ const PortraitCard: React.FC<{
           ref={cardRef}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
+          onTouchEnd={handleMouseLeave}
           onClick={() => onSelect(item)}
           role="button"
           tabIndex={0}
@@ -235,7 +236,7 @@ export const PortraitShowcase: React.FC = () => {
         </p>
       </motion.div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-7 lg:gap-9">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-6 lg:gap-9 max-w-sm sm:max-w-none mx-auto">
         {PORTRAITS.map((item, idx) => (
           <PortraitCard key={item.id} item={item} idx={idx} onSelect={setActiveItem} />
         ))}

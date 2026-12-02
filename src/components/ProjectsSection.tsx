@@ -44,7 +44,7 @@ export const ProjectsSection: React.FC = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-center gap-1.5 p-1 bg-[#120e14] border border-white/[0.08] rounded-xl overflow-x-auto shrink-0"
+            className="flex items-center gap-1.5 p-1 bg-[#120e14] border border-white/[0.08] rounded-xl overflow-x-auto max-w-full shrink-0"
           >
             {[
               { id: 'all', label: 'All Projects' },

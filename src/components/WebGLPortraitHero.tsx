@@ -198,19 +198,35 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
 
     const scene = new THREE.Scene();
 
+    const smoothstep = (e0: number, e1: number, x: number) => {
+      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    };
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
     const getCamBounds = (w: number, h: number) => {
       const vpAspect = w / Math.max(1, h);
-      const halfH = 0.5 / PORTRAIT_SCALE;
+      const baseHalfH = 0.5 / PORTRAIT_SCALE;
+      const mBlend = smoothstep(0.92, 0.52, vpAspect);
+      const mobileHalfH = 0.43 / Math.max(0.32, vpAspect);
+      const halfH = lerp(baseHalfH, Math.max(baseHalfH, mobileHalfH), mBlend);
       const halfW = halfH * vpAspect;
-      return { halfW, halfH, vpAspect };
+      // Anchor bust bottom cleanly at screen bottom on portrait phones
+      const camY = lerp(CAM_Y, -0.5 + halfH, mBlend);
+      const bannerW = halfW * 2;
+      const bannerH = lerp(0.72, Math.max(0.32, bannerW * 0.44), mBlend);
+      const bannerY = lerp(CAM_Y + 0.04, 0.44, mBlend);
+      const pointScale = Math.max(0.5, Math.min(1.0, baseHalfH / halfH));
+      return { halfW, halfH, vpAspect, camY, bannerW, bannerH, bannerY, pointScale };
     };
 
-    let { halfW, halfH } = getCamBounds(container.clientWidth, container.clientHeight);
+    let bounds = getCamBounds(container.clientWidth, container.clientHeight);
+    let { halfW, halfH, camY } = bounds;
     const camera = new THREE.OrthographicCamera(
       -halfW,
       halfW,
-      CAM_Y + halfH,
-      CAM_Y - halfH,
+      camY + halfH,
+      camY - halfH,
       -5,
       5
     );
@@ -225,7 +241,7 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
       bannerTex.dispose();
     });
 
-    const bannerGeo = new THREE.PlaneGeometry(halfW * 2, 0.72);
+    const bannerGeo = new THREE.PlaneGeometry(bounds.bannerW, bounds.bannerH);
     const bannerMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -285,7 +301,7 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
       `,
     });
     const bannerMesh = new THREE.Mesh(bannerGeo, bannerMat);
-    bannerMesh.position.set(0, CAM_Y + 0.04, -0.8);
+    bannerMesh.position.set(0, bounds.bannerY, -0.8);
     scene.add(bannerMesh);
 
     // 2. Cut-out photo quad (same orthographic bounds as dots!)
@@ -397,6 +413,7 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
       `,
     });
     const dustPoints = new THREE.Points(dustGeo, dustMat);
+    dustPoints.position.y = camY - CAM_Y;
     scene.add(dustPoints);
 
     // 4. Main 78,000-dot Bust Points (created once dots.bin finishes loading)
@@ -463,24 +480,29 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
       const h = container.clientHeight;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, h);
-      const b = getCamBounds(w, h);
-      halfW = b.halfW;
-      halfH = b.halfH;
+      bounds = getCamBounds(w, h);
+      halfW = bounds.halfW;
+      halfH = bounds.halfH;
+      camY = bounds.camY;
       camera.left = -halfW;
       camera.right = halfW;
-      camera.top = CAM_Y + halfH;
-      camera.bottom = CAM_Y - halfH;
+      camera.top = camY + halfH;
+      camera.bottom = camY - halfH;
       camera.updateProjectionMatrix();
 
-      // Re-fit banner width to exact viewport width
+      // Re-fit banner width & proportions to viewport
       bannerMesh.geometry.dispose();
-      bannerMesh.geometry = new THREE.PlaneGeometry(halfW * 2, 0.72);
-      bannerMat.uniforms.uAspect.value = b.vpAspect;
+      bannerMesh.geometry = new THREE.PlaneGeometry(bounds.bannerW, bounds.bannerH);
+      bannerMesh.position.set(0, bounds.bannerY, -0.8);
+      bannerMat.uniforms.uAspect.value = bounds.vpAspect;
       if (bustMat) {
         bustMat.uniforms.uDpr.value = renderer.getPixelRatio();
+        bustMat.uniforms.uPointScale.value = bounds.pointScale;
+        bustMat.uniforms.uCamY.value = camY;
         bustMat.uniforms.uRingRadius.value = (RING_RADIUS_PX / Math.max(1, h)) * (halfH * 2);
       }
       dustMat.uniforms.uDpr.value = renderer.getPixelRatio();
+      dustPoints.position.y = camY - CAM_Y;
     };
     window.addEventListener('resize', onResize);
 
@@ -571,9 +593,10 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
           uniforms: {
             uPhotoTex: { value: photoTex },
             uDpr: { value: renderer.getPixelRatio() },
+            uPointScale: { value: bounds.pointScale },
             uAssembly: { value: 0.0 },
             uRingRadius: { value: ringRadiusWorld },
-            uCamY: { value: CAM_Y },
+            uCamY: { value: camY },
             uIntroBandY: { value: 0.65 },
             uIntroActive: { value: 0.0 },
             uYaw: { value: 0.0 },
@@ -591,6 +614,7 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
 
             uniform sampler2D uPhotoTex;
             uniform float uDpr;
+            uniform float uPointScale;
             uniform float uAssembly;
             uniform float uRingRadius;
             uniform float uCamY;
@@ -650,7 +674,7 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
               // Point size: varies subtly with brightness & randomness
               float baseSize = mix(1.35, 3.35, aBright) * (0.78 + 0.44 * fract(aRand * 13.7));
               float bandFlare = exp(-pow((pos.y - uRevealBandY) / 0.032, 2.0)) * step(0.001, uReveal);
-              gl_PointSize = (baseSize + bandFlare * 1.4) * uDpr;
+              gl_PointSize = (baseSize + bandFlare * 1.4) * uDpr * uPointScale;
 
               // Shading: mostly even + key light + rim + cursor point light
               vec3 keyDir = normalize(vec3(0.42, 0.55, 0.72));
@@ -822,12 +846,13 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
         bustMat.uniforms.uPitch.value = currentPitch;
         bustMat.uniforms.uCursorPos.value.set(
           smoothCursorX * halfW * 0.85,
-          CAM_Y + smoothCursorY * halfH * 0.85,
+          camY + smoothCursorY * halfH * 0.85,
           0.42
         );
 
-        // Reveal sweep band: +0.60 -> -0.76 across portrait height
-        const bandY = 0.60 - st.sweepProgress * 1.36;
+        // Reveal sweep band: top of banner/portrait down to bottom (-0.76)
+        const bandTop = Math.max(0.60, bounds.bannerY + bounds.bannerH * 0.5 + 0.08);
+        const bandY = bandTop - st.sweepProgress * (bandTop + 0.76);
         bustMat.uniforms.uReveal.value = st.sweepProgress;
         bustMat.uniforms.uRevealBandY.value = bandY;
         photoMat.uniforms.uReveal.value = st.sweepProgress;
@@ -874,7 +899,7 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
   return (
     <section
       id="hero"
-      className="relative w-full h-screen min-h-[640px] bg-[#070608] overflow-hidden select-none"
+      className="relative w-full h-[100dvh] min-h-[560px] bg-[#070608] overflow-hidden select-none"
     >
       {/* Full-screen Three.js Canvas */}
       <div ref={mountRef} className="absolute inset-0 w-full h-full" />
@@ -919,11 +944,11 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
 
       {/* Single Reveal / Back to dots button */}
       {ready && (
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-4">
+        <div className="absolute bottom-8 sm:bottom-8 pb-[env(safe-area-inset-bottom)] inset-x-0 z-20 flex items-center justify-center gap-3 px-4">
           <button
             type="button"
             onClick={handleToggleReveal}
-            className="px-6 py-2.5 rounded-full text-xs font-mono uppercase tracking-[0.22em] text-zinc-100 bg-black/55 hover:bg-[#8a0c16]/85 border border-rose-900/60 hover:border-rose-500/70 backdrop-blur-md transition-all duration-300 shadow-[0_0_24px_rgba(163,9,22,0.28)] cursor-pointer"
+            className="whitespace-nowrap shrink-0 px-5 sm:px-6 py-2.5 rounded-full text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em] sm:tracking-[0.22em] text-zinc-100 bg-black/60 hover:bg-[#8a0c16]/85 border border-rose-900/60 hover:border-rose-500/70 backdrop-blur-md transition-all duration-300 shadow-[0_0_24px_rgba(163,9,22,0.28)] cursor-pointer"
           >
             {revealed || (transitioning && stateRef.current.targetMode === 'photo')
               ? 'Back to dots'
@@ -935,7 +960,7 @@ export const WebGLPortraitHero: React.FC<{ onScrollDown?: () => void }> = ({ onS
               type="button"
               onClick={onScrollDown}
               aria-label="Scroll to portfolio"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-400 hover:text-white bg-black/45 hover:bg-zinc-900/80 border border-white/10 backdrop-blur-md transition-all duration-300 cursor-pointer"
+              className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-zinc-400 hover:text-white bg-black/55 hover:bg-zinc-900/80 border border-white/10 backdrop-blur-md transition-all duration-300 cursor-pointer"
             >
               <svg
                 className="w-4 h-4"
