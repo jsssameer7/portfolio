@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { PERSONAL_INFO, PROJECTS } from '../data/portfolioData';
+import { PortraitShowcase } from './PortraitShowcase';
 import { GraduationCap, Target, ExternalLink } from 'lucide-react';
 
 export const AboutSection: React.FC = () => {
@@ -29,6 +30,9 @@ export const AboutSection: React.FC = () => {
             intelligent algorithms, modern web development, and turning ambitious concepts into scalable applications.
           </p>
         </motion.div>
+
+        {/* Framed & Animated 3-Portrait Editorial Showcase */}
+        <PortraitShowcase />
 
         {/* 2-Column Split: Story & Objectives */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
